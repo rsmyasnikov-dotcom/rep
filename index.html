@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1020" />
+    <title>FX Limit Planner Pro</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero panel">
+        <div>
+          <p class="eyebrow">Android-friendly Forex dashboard</p>
+          <h1>FX Limit Planner Pro</h1>
+          <p class="hero-copy">
+            Мобильная панель для консервативного intraday/day-trading анализа с
+            жёстким фильтром <strong>no trade</strong>, макро-контекстом и готовым
+            планом для buy/sell limit.
+          </p>
+        </div>
+        <div class="hero-badges">
+          <span>Conservative</span>
+          <span>D1/H4 bias</span>
+          <span>H1 execution</span>
+          <span>News lock</span>
+        </div>
+      </header>
+
+      <main class="grid-layout">
+        <section class="panel controls-panel">
+          <div class="panel-title-row">
+            <div>
+              <p class="panel-kicker">Input</p>
+              <h2>Контекст сделки</h2>
+            </div>
+            <button id="loadDemo" class="ghost-button">Демо-сценарий</button>
+          </div>
+
+          <div class="field-grid">
+            <label>
+              Валютная пара
+              <select id="pair">
+                <option>EURUSD</option>
+                <option>GBPUSD</option>
+                <option>USDJPY</option>
+                <option>USDCHF</option>
+                <option>AUDUSD</option>
+                <option>USDCAD</option>
+              </select>
+            </label>
+            <label>
+              Режим рынка
+              <select id="regime">
+                <option value="trend">Trend</option>
+                <option value="pullback">Pullback</option>
+                <option value="range">Range</option>
+                <option value="expansion">Expansion</option>
+                <option value="compression">Compression</option>
+              </select>
+            </label>
+            <label>
+              D1 bias
+              <select id="d1Bias">
+                <option value="bullish">Bullish</option>
+                <option value="bearish">Bearish</option>
+                <option value="neutral">Neutral</option>
+              </select>
+            </label>
+            <label>
+              H4 bias
+              <select id="h4Bias">
+                <option value="bullish">Bullish</option>
+                <option value="bearish">Bearish</option>
+                <option value="neutral">Neutral</option>
+              </select>
+            </label>
+            <label>
+              H1 trigger quality
+              <select id="h1Trigger">
+                <option value="strong">Strong</option>
+                <option value="mixed">Mixed</option>
+                <option value="weak">Weak</option>
+              </select>
+            </label>
+            <label>
+              M15 micro-trigger
+              <select id="m15Trigger">
+                <option value="aligned">Aligned</option>
+                <option value="optional">Optional</option>
+                <option value="conflict">Conflict</option>
+              </select>
+            </label>
+            <label>
+              DXY / USD tone
+              <select id="dxyTone">
+                <option value="supportive">Supportive</option>
+                <option value="neutral">Neutral</option>
+                <option value="contrary">Contrary</option>
+              </select>
+            </label>
+            <label>
+              Новости до high-impact (мин.)
+              <input id="newsMinutes" type="number" min="0" step="5" value="180" />
+            </label>
+            <label>
+              Текущая цена
+              <input id="currentPrice" type="number" step="0.0001" value="1.0842" />
+            </label>
+            <label>
+              Entry zone low
+              <input id="entryLow" type="number" step="0.0001" value="1.0828" />
+            </label>
+            <label>
+              Entry zone high
+              <input id="entryHigh" type="number" step="0.0001" value="1.0834" />
+            </label>
+            <label>
+              Stop loss
+              <input id="stopLoss" type="number" step="0.0001" value="1.0812" />
+            </label>
+            <label>
+              TP1
+              <input id="takeProfit1" type="number" step="0.0001" value="1.0876" />
+            </label>
+            <label>
+              TP2
+              <input id="takeProfit2" type="number" step="0.0001" value="1.0898" />
+            </label>
+            <label>
+              Сильная зона value
+              <select id="zoneType">
+                <option value="order_block">Order block</option>
+                <option value="fvg">Fair value gap</option>
+                <option value="sr">Support / Resistance</option>
+                <option value="liquidity_retest">Liquidity retest</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <label class="toggle-pill">
+              <input id="liquiditySweep" type="checkbox" checked />
+              <span>Liquidity sweep был</span>
+            </label>
+            <label class="toggle-pill">
+              <input id="sessionAligned" type="checkbox" checked />
+              <span>Session high/low согласованы</span>
+            </label>
+            <label class="toggle-pill">
+              <input id="emaAligned" type="checkbox" checked />
+              <span>EMA фильтр подтверждает</span>
+            </label>
+          </div>
+
+          <button id="generatePlan" class="primary-button">Сформировать план</button>
+        </section>
+
+        <section class="panel summary-panel">
+          <div class="panel-title-row">
+            <div>
+              <p class="panel-kicker">Decision</p>
+              <h2>Приоритетный сценарий</h2>
+            </div>
+            <span id="statusBadge" class="status-badge neutral">WAIT</span>
+          </div>
+
+          <div class="score-strip">
+            <article>
+              <span>Setup score</span>
+              <strong id="setupScore">0 / 100</strong>
+            </article>
+            <article>
+              <span>Confidence</span>
+              <strong id="confidenceLabel">Low</strong>
+            </article>
+            <article>
+              <span>News risk</span>
+              <strong id="newsRiskLabel">High</strong>
+            </article>
+          </div>
+
+          <div class="plan-card" id="planCard">
+            <h3 id="planHeadline">Ожидание входных данных</h3>
+            <p id="planNarrative">
+              Выберите параметры рынка и нажмите «Сформировать план», чтобы получить
+              conservative setup или строгий no_trade.
+            </p>
+            <div class="trade-levels">
+              <div>
+                <span>Entry</span>
+                <strong id="entryDisplay">—</strong>
+              </div>
+              <div>
+                <span>Stop</span>
+                <strong id="stopDisplay">—</strong>
+              </div>
+              <div>
+                <span>TP1 / RR</span>
+                <strong id="tp1Display">—</strong>
+              </div>
+              <div>
+                <span>TP2 / RR</span>
+                <strong id="tp2Display">—</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="reason-layout">
+            <article>
+              <h3>Позитивные факторы</h3>
+              <ul id="bullReasons" class="reason-list"></ul>
+            </article>
+            <article>
+              <h3>Ограничения / риски</h3>
+              <ul id="riskReasons" class="reason-list"></ul>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel heatmap-panel">
+          <div class="panel-title-row">
+            <div>
+              <p class="panel-kicker">Execution</p>
+              <h2>Limit Heatmap</h2>
+            </div>
+          </div>
+          <div class="heatmap" id="heatmap"></div>
+          <p class="subdued">
+            Тепловая карта помогает быстро оценить, насколько entry-зона совпадает с
+            value area, ликвидностью и фильтрами структуры.
+          </p>
+        </section>
+
+        <section class="panel output-panel">
+          <div class="panel-title-row">
+            <div>
+              <p class="panel-kicker">Automation</p>
+              <h2>JSON + prompt output</h2>
+            </div>
+            <button id="copyJson" class="ghost-button">Копировать JSON</button>
+          </div>
+          <pre id="jsonOutput" class="json-output"></pre>
+          <textarea id="promptOutput" class="prompt-output" readonly></textarea>
+        </section>
+
+        <section class="panel sources-panel">
+          <div class="panel-title-row">
+            <div>
+              <p class="panel-kicker">Upgrade ideas</p>
+              <h2>Что здесь лучше базового макета</h2>
+            </div>
+          </div>
+          <ul class="feature-list">
+            <li>News-lock режим блокирует новый вход, если до high-impact news &lt; 60 минут.</li>
+            <li>Setup score учитывает D1/H4/H1, DXY фон, value zone, liquidity sweep и session alignment.</li>
+            <li>Отдельно выводится JSON для автоматизации и текстовый prompt для LLM/бота.</li>
+            <li>Mobile-first layout удобен для Android по URL без отдельного APK.</li>
+            <li>Строго поддерживается логика no_trade, если условия противоречат профилю conservative trader.</li>
+          </ul>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
