@@ -10,17 +10,65 @@ Mobile-first static dashboard for conservative Forex day-trading analysis. The a
 - JSON and text prompt output for automation or LLM workflows.
 - Responsive layout for phone screens.
 
-## Run locally
+## Главное: Node.js не нужен
 
-Because the app is static, any simple web server works.
+Это **полностью статический** проект. Для запуска не нужен `node`, `npm` или сборка.
 
-### Python
+Вы можете выбрать любой из вариантов ниже.
+
+## Запуск без Node.js
+
+### Вариант 1 — просто открыть файл
+
+Откройте файл `index.html` в браузере.
+
+Подходит для быстрого просмотра интерфейса, но есть ограничение:
+- некоторые браузерные функции вроде clipboard могут работать хуже при открытии через `file://`.
+
+### Вариант 2 — через Python
+
+Если у вас установлен Python:
+
+```bash
+python3 serve.py
+```
+
+После этого откройте:
+
+```txt
+http://127.0.0.1:8000
+```
+
+Или без вспомогательного скрипта:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then open `http://localhost:8000`.
+### Вариант 3 — если Python тоже нет
+
+Так как это статический сайт, его можно разместить без сервера разработки:
+
+- GitHub Pages
+- Netlify Drop
+- Cloudflare Pages
+- любой обычный хостинг с HTML/CSS/JS
+
+Тогда вы получите обычную URL-ссылку, которую можно открыть с Android.
+
+## Быстрый запуск на Windows
+
+Если команда `python3` не работает, попробуйте:
+
+```bash
+py serve.py
+```
+
+или:
+
+```bash
+python serve.py
+```
 
 ## Notes
 
