@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#07111f" />
+    <title>FX Scanner Pro URL</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="sticky-topbar">
+        <div class="brand-row">
+          <div class="brand-block">
+            <div class="brand-title-row">
+              <span class="live-dot"></span>
+              <div>
+                <p class="brand-title">FX SCANNER PRO URL</p>
+                <p class="brand-subtitle">OB · FVG · Structure · Alerts · Multi-scan</p>
+              </div>
+            </div>
+            <p class="brand-copy">
+              URL-friendly static scanner: работает без Node.js, хранит историю/алерты локально
+              и может запускаться в demo-режиме или через ваш AI proxy endpoint.
+            </p>
+          </div>
+          <div class="clock-panel panel-soft">
+            <div class="clock-time" id="clockTime">--:--:--</div>
+            <div class="clock-session"><span id="sessionDot" class="session-dot"></span><span id="sessionName">—</span></div>
+            <div class="clock-note">Europe/Moscow</div>
+          </div>
+        </div>
+        <nav class="tabs" id="tabs"></nav>
+      </header>
+
+      <main class="page-stack">
+        <section id="view-scan" class="view active">
+          <div class="grid two-col">
+            <section class="panel card-stack">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Scan setup</p>
+                  <h2>Пара, режим и источник сигнала</h2>
+                </div>
+                <button id="loadDemo" class="ghost-button">Демо-данные</button>
+              </div>
+
+              <div class="chip-row" id="pairChips"></div>
+
+              <div class="mode-grid" id="modeSwitch"></div>
+
+              <div class="field-grid compact">
+                <label>
+                  AI endpoint
+                  <input id="apiEndpoint" type="text" placeholder="https://your-proxy.example.com/v1/messages" />
+                </label>
+                <label>
+                  Model
+                  <input id="apiModel" type="text" placeholder="claude-sonnet-4-20250514" />
+                </label>
+                <label>
+                  API key
+                  <input id="apiKey" type="password" placeholder="Хранится только в браузере" />
+                </label>
+                <label>
+                  Режим ответа
+                  <select id="responseMode">
+                    <option value="demo">Demo / offline</option>
+                    <option value="proxy">Через proxy endpoint</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="callout info">
+                <strong>Как это работает по URL:</strong>
+                статический интерфейс можно бесплатно выложить на Netlify / GitHub Pages.
+                Для реального AI-запроса лучше подключать <strong>свой proxy endpoint</strong>, а не светить ключ в публичном браузере.
+              </div>
+
+              <details class="details-panel">
+                <summary>Показать prompt / интеграцию</summary>
+                <div class="details-grid">
+                  <label>
+                    Deep prompt
+                    <textarea id="deepPromptPreview" readonly></textarea>
+                  </label>
+                  <label>
+                    Quick prompt
+                    <textarea id="quickPromptPreview" readonly></textarea>
+                  </label>
+                </div>
+                <div class="button-row">
+                  <button id="copyDeepPrompt" class="ghost-button">Копировать deep</button>
+                  <button id="copyQuickPrompt" class="ghost-button">Копировать quick</button>
+                </div>
+              </details>
+            </section>
+
+            <section class="panel card-stack">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Action</p>
+                  <h2>Управление сканированием</h2>
+                </div>
+              </div>
+
+              <div class="status-hero" id="scanStatusHero">
+                <div>
+                  <div class="status-line">
+                    <span class="status-pill neutral" id="mainStatusPill">READY</span>
+                    <span class="muted-text" id="scanMeta">Выберите режим и запустите сканирование</span>
+                  </div>
+                  <h3 id="scanHeadline">Статический URL-ready интерфейс</h3>
+                  <p id="scanDescription" class="muted-text">
+                    В demo-режиме приложение показывает улучшенный UX и логику рендеринга.
+                    В proxy-режиме оно готово принять ответ AI в JSON и отрисовать его без сборки и без Node.js.
+                  </p>
+                </div>
+                <div class="hero-metrics">
+                  <article>
+                    <span>Пара</span>
+                    <strong id="metricPair">EUR/USD</strong>
+                  </article>
+                  <article>
+                    <span>Режим</span>
+                    <strong id="metricMode">DEEP</strong>
+                  </article>
+                  <article>
+                    <span>Источник</span>
+                    <strong id="metricSource">DEMO</strong>
+                  </article>
+                </div>
+              </div>
+
+              <div id="loadingBlock" class="loading-block hidden">
+                <div class="loading-text" id="loadingText">Ищу реальную цену...</div>
+                <div class="skeleton-grid">
+                  <div class="skeleton tall"></div>
+                  <div class="skeleton"></div>
+                  <div class="skeleton"></div>
+                  <div class="skeleton short"></div>
+                </div>
+              </div>
+
+              <div class="button-row sticky-actions">
+                <button id="runScan" class="primary-button big-button">🔬 Глубокий скан</button>
+                <button id="runMultiScan" class="secondary-button big-button">⚡ Все пары</button>
+              </div>
+
+              <div id="errorBox" class="callout danger hidden"></div>
+            </section>
+          </div>
+
+          <div class="grid results-layout">
+            <section class="panel card-stack">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Analysis</p>
+                  <h2>Результат по выбранной паре</h2>
+                </div>
+                <button id="copyJson" class="ghost-button">Копировать JSON</button>
+              </div>
+              <div id="analysisContent" class="analysis-content empty-state">
+                <div class="empty-icon">◈</div>
+                <h3>Нет результата</h3>
+                <p>Нажмите «Глубокий скан» или загрузите demo-данные.</p>
+              </div>
+            </section>
+
+            <aside class="side-column">
+              <section class="panel card-stack">
+                <div class="section-head">
+                  <div>
+                    <p class="eyebrow">Export</p>
+                    <h2>JSON и текст</h2>
+                  </div>
+                </div>
+                <pre id="jsonOutput" class="json-output">{}</pre>
+                <textarea id="textSummary" class="prompt-output" readonly></textarea>
+              </section>
+
+              <section class="panel card-stack">
+                <div class="section-head">
+                  <div>
+                    <p class="eyebrow">System notes</p>
+                    <h2>Что улучшено</h2>
+                  </div>
+                </div>
+                <ul class="feature-list">
+                  <li>Интерфейс разбит на вкладки: Scan / Multi / Alerts / History.</li>
+                  <li>Добавлены localStorage-история, алерты и готовность к proxy API.</li>
+                  <li>Есть два режима ответа: demo и live proxy, чтобы приложение работало и без backend.</li>
+                  <li>Сохраняется URL-friendly формат: чистые HTML/CSS/JS без сборки.</li>
+                </ul>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <section id="view-multi" class="view">
+          <section class="panel card-stack">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Multi-pair</p>
+                <h2>Быстрый скан всех пар</h2>
+              </div>
+              <div class="progress-cluster">
+                <span class="muted-text" id="multiProgressLabel">0%</span>
+                <div class="progress-bar"><span id="multiProgressFill"></span></div>
+              </div>
+            </div>
+            <div id="multiGrid" class="multi-grid empty-state small-empty">
+              <div class="empty-icon">⚡</div>
+              <h3>Мульти-скан ещё не запускался</h3>
+              <p>Нажмите «Все пары», чтобы получить короткий обзор и затем перейти в deep-анализ.</p>
+            </div>
+          </section>
+        </section>
+
+        <section id="view-alerts" class="view">
+          <section class="panel card-stack">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Alerts</p>
+                <h2>Зоны входа и уведомления</h2>
+              </div>
+              <button id="requestNotifications" class="ghost-button">Разрешить push</button>
+            </div>
+            <div id="alertsContent" class="empty-state small-empty">
+              <div class="empty-icon">🔔</div>
+              <h3>Алертов пока нет</h3>
+              <p>Добавьте алерт прямо из карточки buy/sell limit.</p>
+            </div>
+          </section>
+        </section>
+
+        <section id="view-history" class="view">
+          <section class="panel card-stack">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">History</p>
+                <h2>Последние сканы</h2>
+              </div>
+              <button id="clearHistory" class="ghost-button danger-button">Очистить</button>
+            </div>
+            <div id="historyContent" class="empty-state small-empty">
+              <div class="empty-icon">📋</div>
+              <h3>История пуста</h3>
+              <p>После первого скана здесь появятся результаты.</p>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
